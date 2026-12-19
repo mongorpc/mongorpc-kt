@@ -4,7 +4,7 @@ Kotlin client for [MongoRPC](https://github.com/mongorpc/mongorpc), the open-sou
 
 ## Install
 
-Releases go to Maven Central as `io.github.mongorpc:mongorpc-kt`, with versions that follow the server releases. Until the first one is out, build from source (below) or use `./gradlew publishToMavenLocal`.
+Releases are on [Maven Central](https://central.sonatype.com/artifact/io.github.mongorpc/mongorpc-kt) as `io.github.mongorpc:mongorpc-kt`, with versions that follow the server releases. To try unreleased changes, build from source (below) and run `./gradlew publishToMavenLocal`.
 
 ```kotlin
 dependencies {
