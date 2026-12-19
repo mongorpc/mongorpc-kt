@@ -7,7 +7,7 @@ plugins {
     id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
-group = "com.mongorpc"
+group = "io.github.mongorpc"
 // Release builds pass -PreleaseVersion=2.0.0 (the publish workflow takes it from the tag).
 version = providers.gradleProperty("releaseVersion").getOrElse("2.0.0")
 
@@ -87,7 +87,7 @@ mavenPublishing {
     if (providers.gradleProperty("signingInMemoryKey").isPresent) {
         signAllPublications()
     }
-    coordinates("com.mongorpc", "mongorpc-kt", version.toString())
+    coordinates("io.github.mongorpc", "mongorpc-kt", version.toString())
     pom {
         name.set("MongoRPC Kotlin SDK")
         description.set("Kotlin coroutine client for MongoRPC, the open-source API layer for MongoDB.")

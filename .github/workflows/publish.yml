@@ -1,9 +1,9 @@
 name: Publish to Maven Central
 
-# Publishes com.mongorpc:mongorpc-kt when a v* tag is pushed (v2.0.0 -> 2.0.0),
+# Publishes io.github.mongorpc:mongorpc-kt when a v* tag is pushed (v2.0.0 -> 2.0.0),
 # or by hand with a version. Needs these repository secrets:
 #   MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD  - a Central Portal user token
-#                                                    (central.sonatype.com, namespace com.mongorpc)
+#                                                    (central.sonatype.com, namespace io.github.mongorpc)
 #   SIGNING_KEY, SIGNING_KEY_PASSWORD               - ASCII-armored GPG private key and its passphrase
 # Without them the job only builds and says what is missing.
 
