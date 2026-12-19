@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 - 2026-12-19
 
 ### Added
 - First Kotlin SDK: `MongoRPC` client (JWT or API key, plaintext or TLS, OkHttp transport for JVM and Android), `database()` / `collection()`, `findById`, `find` (reads every page), `findOne`, `countDocuments`, `insertOne`, `insertMany`, `updateById`, `updateMany`, `deleteById`, `deleteMany`.

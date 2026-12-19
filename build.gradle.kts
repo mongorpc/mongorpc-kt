@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.mongorpc"
-version = "0.1.0-SNAPSHOT"
+version = "2.0.0"
 
 val grpcVersion = "1.86.0"
 val grpcKotlinVersion = "1.5.0"
