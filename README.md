@@ -15,7 +15,7 @@ dependencies {
 ## Use
 
 ```kotlin
-val client = MongoRPC("localhost:50051", token = jwt)   // plaintext; pass plaintext = false for TLS
+val client = MongoRPC("localhost:50051", token = jwt)   // remote hosts use TLS automatically
 val todos = client.database("app").collection("todos")
 
 val id = todos.insertOne(mapOf("title" to "Ship v2", "done" to false))
@@ -54,6 +54,28 @@ todos.watch(options = WatchOptions(onResumeToken = { save(it) })).collect { chan
 Pass `WatchOptions(resumeAfter = saved)` to continue after a restart. A token is reported only once the collector has handled the change before it, so a saved token never skips a change.
 
 `onSnapshot(id)` emits the document (or `null`) now and after every change; `onQuerySnapshot(filter)` emits the matching documents. Both re-read after a resync.
+
+## Connecting securely
+
+The client uses TLS with the system trust store for every host except loopback (`localhost`, `127.0.0.1`, `[::1]`), so tokens and API keys are never sent in plaintext over the network. A local dev server needs no setup.
+
+```kotlin
+// Remote server: TLS by default.
+val client = MongoRPC("api.example.com:443", token = jwt)
+
+// Server with a private or self-signed CA.
+val client = MongoRPC(
+    "mongorpc.internal:50051",
+    token = jwt,
+    caCertificate = File("/etc/mongorpc/ca.pem").readBytes(),
+)
+
+// Plaintext to a non-loopback host, e.g. a dev server on your LAN.
+// Credentials travel unencrypted.
+val client = MongoRPC("192.168.1.20:50051", plaintext = true)
+```
+
+`plaintext = false` forces TLS on loopback too, and `serverName` checks the certificate against a different name than the one you dial. For anything else (client certificates, proxies), build a `ManagedChannel` yourself and pass it to `MongoRPC(channel, token = jwt)`.
 
 ## Build
 

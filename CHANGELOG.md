@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- **TLS by default.** `MongoRPC(target)` defaulted to `plaintext = true`, so tokens and API keys crossed the network unencrypted unless you opted out. `plaintext` is now nullable: left null, TLS is used for every host except loopback. `plaintext = true` is the explicit opt-in. **Behaviour change:** plaintext to a non-loopback host now needs `plaintext = true`.
+- New `caCertificate` (PEM bytes of a private CA) and `serverName` parameters.
+
 ## 2.0.0 - 2026-12-19
 
 ### Added
