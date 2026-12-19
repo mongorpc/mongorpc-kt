@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew build
+
+  live:
+    name: Against a server (MongoDB replica set)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/checkout@v5
+        with:
+          repository: mongorpc/mongorpc
+          path: server
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Start MongoDB (single-node replica set)
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval 'db.runCommand({ping:1})' && break
+            sleep 1
+          done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)' && break
+            sleep 1
+          done
+
+      - name: Start the server
+        working-directory: server
+        run: |
+          go build -o /tmp/mongorpc ./cmd/server
+          /tmp/mongorpc --mongodb-uri 'mongodb://localhost:27017/?directConnection=true' \
+            --jwt-secret ci-secret --address localhost:50051 --watch-heartbeat 1s > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do nc -z localhost 50051 && break; sleep 1; done
+
+      - name: Live tests
+        run: |
+          export MONGORPC_TEST_TOKEN=$(python3 -c '
+          import base64, hashlib, hmac, json, time
+          b = lambda x: base64.urlsafe_b64encode(x).rstrip(b"=")
+          h = b(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+          p = b(json.dumps({"sub": "ci", "exp": int(time.time()) + 3600}).encode())
+          s = b(hmac.new(b"ci-secret", h + b"." + p, hashlib.sha256).digest())
+          print((h + b"." + p + b"." + s).decode())')
+          MONGORPC_TEST_TARGET=localhost:50051 ./gradlew test --tests '*LiveServerTest*'
+
+      - if: failure()
+        run: cat /tmp/server.log
