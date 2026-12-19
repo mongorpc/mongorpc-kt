@@ -4,10 +4,12 @@ plugins {
     kotlin("jvm") version "2.4.21"
     id("com.google.protobuf") version "0.10.1"
     `java-library`
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 group = "com.mongorpc"
-version = "0.1.0-SNAPSHOT"
+// Release builds pass -PreleaseVersion=2.0.0 (the publish workflow takes it from the tag).
+version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-SNAPSHOT")
 
 val grpcVersion = "1.86.0"
 val grpcKotlinVersion = "1.5.0"
@@ -77,4 +79,37 @@ protobuf {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+mavenPublishing {
+    publishToMavenCentral(automaticRelease = true)
+    // Sign only when a key is configured, so publishToMavenLocal works without one.
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
+    }
+    coordinates("com.mongorpc", "mongorpc-kt", version.toString())
+    pom {
+        name.set("MongoRPC Kotlin SDK")
+        description.set("Kotlin coroutine client for MongoRPC, the open-source API layer for MongoDB.")
+        inceptionYear.set("2026")
+        url.set("https://github.com/mongorpc/mongorpc-kt")
+        licenses {
+            license {
+                name.set("Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+            }
+        }
+        developers {
+            developer {
+                id.set("mongorpc")
+                name.set("MongoRPC contributors")
+                url.set("https://github.com/mongorpc")
+            }
+        }
+        scm {
+            url.set("https://github.com/mongorpc/mongorpc-kt")
+            connection.set("scm:git:https://github.com/mongorpc/mongorpc-kt.git")
+            developerConnection.set("scm:git:ssh://git@github.com/mongorpc/mongorpc-kt.git")
+        }
+    }
 }

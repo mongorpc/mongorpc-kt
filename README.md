@@ -2,7 +2,15 @@
 
 Kotlin client for [MongoRPC](https://github.com/mongorpc/mongorpc), the open-source API layer for the MongoDB you already run. Coroutines and `Flow` throughout; runs on the JVM and Android (gRPC over OkHttp).
 
-> Early preview (0.1.0-SNAPSHOT, not yet published). The API may change before 1.0.
+## Install
+
+Releases go to Maven Central as `com.mongorpc:mongorpc-kt`, with versions that follow the server releases. Until the first one is out, build from source (below) or use `./gradlew publishToMavenLocal`.
+
+```kotlin
+dependencies {
+    implementation("com.mongorpc:mongorpc-kt:2.0.0")
+}
+```
 
 ## Use
 
