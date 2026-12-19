@@ -9,7 +9,7 @@ plugins {
 
 group = "com.mongorpc"
 // Release builds pass -PreleaseVersion=2.0.0 (the publish workflow takes it from the tag).
-version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-SNAPSHOT")
+version = providers.gradleProperty("releaseVersion").getOrElse("2.0.0")
 
 val grpcVersion = "1.86.0"
 val grpcKotlinVersion = "1.5.0"
