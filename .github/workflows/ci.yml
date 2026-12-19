@@ -22,6 +22,8 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew build
+      # Checks that the POM, sources and javadoc jars Maven Central needs still build.
+      - run: ./gradlew publishToMavenLocal
 
   live:
     name: Against a server (MongoDB replica set)
