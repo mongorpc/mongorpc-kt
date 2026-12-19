@@ -8,7 +8,6 @@ import io.grpc.ClientInterceptor
 import io.grpc.ClientInterceptors
 import io.grpc.ForwardingClientCall
 import io.grpc.ManagedChannel
-import io.grpc.ManagedChannelBuilder
 import io.grpc.Metadata
 import io.grpc.MethodDescriptor
 import java.io.Closeable
@@ -26,8 +25,14 @@ import java.util.concurrent.TimeUnit
  * @param target `host:port` of the server.
  * @param token a JWT, sent as `authorization: Bearer <token>`.
  * @param apiKey an API key, sent as `x-api-key`.
- * @param plaintext connect without TLS (default, for local servers). Set
- *   false for TLS.
+ * @param plaintext `true` sends traffic, including the token, without TLS to
+ *   any host; `false` forces TLS. Left null (the default), TLS with the system
+ *   trust store is used for every host except loopback (`localhost`,
+ *   `127.0.0.1`, `::1`), so credentials never cross the network in plaintext.
+ * @param caCertificate PEM bytes of a private or self-signed CA to trust
+ *   instead of the system store. Implies TLS.
+ * @param serverName name to check the server certificate against, when it
+ *   differs from the dialled host (e.g. when connecting by IP). Implies TLS.
  */
 class MongoRPC private constructor(
     private val channel: ManagedChannel,
@@ -36,8 +41,14 @@ class MongoRPC private constructor(
     apiKey: String?,
 ) : Closeable {
 
-    constructor(target: String, token: String? = null, apiKey: String? = null, plaintext: Boolean = true) :
-        this(buildChannel(target, plaintext), true, token, apiKey)
+    constructor(
+        target: String,
+        token: String? = null,
+        apiKey: String? = null,
+        plaintext: Boolean? = null,
+        caCertificate: ByteArray? = null,
+        serverName: String? = null,
+    ) : this(buildChannel(target, plaintext, caCertificate, serverName), true, token, apiKey)
 
     /** Use an existing channel; [close] leaves it open. */
     constructor(channel: ManagedChannel, token: String? = null, apiKey: String? = null) :
@@ -54,14 +65,6 @@ class MongoRPC private constructor(
         if (!ownsChannel) return
         channel.shutdown()
         if (!channel.awaitTermination(5, TimeUnit.SECONDS)) channel.shutdownNow()
-    }
-
-    private companion object {
-        fun buildChannel(target: String, plaintext: Boolean): ManagedChannel {
-            val builder = ManagedChannelBuilder.forTarget(target)
-            if (plaintext) builder.usePlaintext() else builder.useTransportSecurity()
-            return builder.build()
-        }
     }
 }
 
